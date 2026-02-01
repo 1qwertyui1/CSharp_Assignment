@@ -1,42 +1,79 @@
-using System;
-using System.Collections.Generic;
-using ConsoleApp4.Models;
-using ConsoleApp4.CustomExceptions;
+using LibraryManagementExtended.Interface;
+using LibraryManagementExtended.Model;
+using LibraryManagementExtended.CustomException;
 
-namespace ConsoleApp4.Services
+namespace LibraryManagementExtended.Service;
+
+public class LibraryService
 {
-    public class LibraryService
+    private List<ILibraryItem> _items = new();
+    private string file = "libraryData.txt";
+
+    public LibraryService()
     {
-        private List<Item> _items = new();
+        LoadFromFile();
+    }
 
-        public void AddItem(Item item)
+    public void AddItem(ILibraryItem item)
+    {
+        foreach (var existing in _items)
         {
-            foreach (var existingItem in _items)
-            {
-                if (existingItem.Title == item.Title &&
-                    existingItem.Publisher == item.Publisher &&
-                    existingItem.PublicationYear == item.PublicationYear)
-                {
-                    throw new DuplicateEntryException("Item already exists in the library.");
-                }
-            }
-
-            _items.Add(item);
-            Console.WriteLine($"Item added successfully: {item.Title}");
+            if (IsDuplicate(existing, item))
+                throw new DuplicateException("Duplicate item found.");
         }
 
-        public void DisplayAllItems()
-        {
-            if (_items.Count == 0)
-            {
-                Console.WriteLine("No items in the library.");
-                return;
-            }
+        _items.Add(item);
+        SaveToFile();
+    }
 
-            foreach (var item in _items)
-            {
-                item.DisplayInfo();
-            }
+    private bool IsDuplicate(ILibraryItem a, ILibraryItem b)
+    {
+        if (a.GetType() != b.GetType()) return false;
+
+        if (a.Title == b.Title &&
+            a.Publisher == b.Publisher &&
+            a.PublicationYear == b.PublicationYear)
+        {
+            if (a is Book ba && b is Book bb)
+                return ba.Author == bb.Author;
+
+            if (a is Magazine ma && b is Magazine mb)
+                return ma.IssueNumber == mb.IssueNumber;
+
+            if (a is Newspaper na && b is Newspaper nb)
+                return na.Editor == nb.Editor;
+        }
+
+        return false;
+    }
+
+    public void DisplayAll()
+    {
+        foreach (var i in _items)
+            i.DisplayInfo();
+    }
+
+    public void SaveToFile()
+    {
+        File.WriteAllLines(file, _items.Select(i => i.ToFileString()));
+    }
+
+    private void LoadFromFile()
+    {
+        if (!File.Exists(file)) return;
+
+        foreach (var line in File.ReadAllLines(file))
+        {
+            var p = line.Split(',');
+
+            if (p[0] == "Book")
+                _items.Add(new Book { Title=p[1], Publisher=p[2], PublicationYear=int.Parse(p[3]), Author=p[4] });
+
+            if (p[0] == "Magazine")
+                _items.Add(new Magazine { Title=p[1], Publisher=p[2], PublicationYear=int.Parse(p[3]), IssueNumber=int.Parse(p[4]) });
+
+            if (p[0] == "Newspaper")
+                _items.Add(new Newspaper { Title=p[1], Publisher=p[2], PublicationYear=int.Parse(p[3]), Editor=p[4] });
         }
     }
 }

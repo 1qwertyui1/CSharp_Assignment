@@ -1,33 +1,29 @@
-using System;
-using ConsoleApp4.CustomExceptions;
+using LibraryManagementExtended.Abstraction;
+using LibraryManagementExtended.CustomException;
 
-namespace ConsoleApp4.Models
+namespace LibraryManagementExtended.Model;
+
+public class Book : LibraryItemBase
 {
-    public class Book : Item
+private string _author = string.Empty;
+
+    public string Author
     {
-        private string _author;
-
-        public string Author
+        get => _author;
+        set
         {
-            get => _author;
-            set
-            {
-                if (string.IsNullOrWhiteSpace(value))
-                    throw new InvalidItemDataException("Author cannot be null or empty.");
-
-                if (value.Length < 5)
-                    throw new InvalidItemDataException("Author name must be at least 5 characters long.");
-
-                if (!char.IsUpper(value[0]))
-                    throw new InvalidItemDataException("Author name must start with a capital letter.");
-
-                _author = value;
-            }
-        }
-
-        public override void DisplayInfo()
-        {
-            Console.WriteLine($"[Book] Title: {Title}, Author: {Author}, Publisher: {Publisher}, Year: {PublicationYear}");
+            if (string.IsNullOrWhiteSpace(value) || value.Length < 4)
+                throw new InvalidItemDataException("Author invalid.");
+            _author = value;
         }
     }
+
+    public override void DisplayInfo()
+    {
+        base.DisplayInfo();
+        Console.WriteLine($"Author: {Author}");
+    }
+
+    public override string ToFileString()
+        => $"Book,{Title},{Publisher},{PublicationYear},{Author}";
 }

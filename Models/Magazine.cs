@@ -1,27 +1,29 @@
-using System;
-using ConsoleApp4.CustomExceptions;
+using LibraryManagementExtended.Abstraction;
+using LibraryManagementExtended.CustomException;
 
-namespace ConsoleApp4.Models
+namespace LibraryManagementExtended.Model;
+
+public class Magazine : LibraryItemBase
 {
-    public class Magazine : Item
+    private int _issueNumber;
+
+    public int IssueNumber
     {
-        private int _issueNumber;
-
-        public int IssueNumber
+        get => _issueNumber;
+        set
         {
-            get => _issueNumber;
-            set
-            {
-                if (value <= 0)
-                    throw new InvalidItemDataException("Issue number must be a positive number.");
-
-                _issueNumber = value;
-            }
-        }
-
-        public override void DisplayInfo()
-        {
-            Console.WriteLine($"[Magazine] Title: {Title}, Issue: {IssueNumber}, Publisher: {Publisher}, Year: {PublicationYear}");
+            if (value <= 0)
+                throw new InvalidItemDataException("Issue must be positive.");
+            _issueNumber = value;
         }
     }
+
+    public override void DisplayInfo()
+    {
+        base.DisplayInfo();
+        Console.WriteLine($"Issue: {IssueNumber}");
+    }
+
+    public override string ToFileString()
+        => $"Magazine,{Title},{Publisher},{PublicationYear},{IssueNumber}";
 }

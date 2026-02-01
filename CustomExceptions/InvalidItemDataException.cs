@@ -1,9 +1,6 @@
-using System;
+namespace LibraryManagementExtended.CustomException;
 
-namespace ConsoleApp4.CustomExceptions
+public class InvalidItemDataException : Exception
 {
-    public class InvalidItemDataException : Exception
-    {
-        public InvalidItemDataException(string message) : base(message) { }
-    }
+    public InvalidItemDataException(string msg) : base(msg) {}
 }

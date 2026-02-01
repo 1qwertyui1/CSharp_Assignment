@@ -1,9 +1,6 @@
-using System;
+namespace LibraryManagementExtended.CustomException;
 
-namespace ConsoleApp4.CustomExceptions
+public class DuplicateException : Exception
 {
-    public class DuplicateEntryException : Exception
-    {
-        public DuplicateEntryException(string message) : base(message) { }
-    }
+    public DuplicateException(string msg) : base(msg) {}
 }
